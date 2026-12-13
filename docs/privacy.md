@@ -12,7 +12,7 @@ if it is already live.
 
 | Data | What it is | Rule |
 |---|---|---|
-| `participants[].id`, `myUserId`, `envelope.from` | an opaque participant id | Use it only to address messages and to look people up in the **current** roster. It may stay the same across rooms and days, so treat it as personal data. |
+| `participants[].id`, `myUserId`, `envelope.from` | an opaque participant id, scoped to this room and this activation | Use it only to address messages and to look people up in the **current** roster. It changes between rooms and activations, but it still points at a real person in this session, so treat it as personal data. |
 | `displayName`, `myDisplayName` | the person's chosen stage name | Show it; don't store it. Look it up from the roster each time you render, because people rename. |
 | `avatar` | public avatar seed and recipe | Use it to draw the person; don't use it to identify them. |
 | `role`, `spotIndex`, `state`, `speaking` | room presence | Use for gameplay only. |

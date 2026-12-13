@@ -7,7 +7,8 @@ import { readFileSync, readdirSync, lstatSync, existsSync } from 'node:fs';
 import { join, relative, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ID_RE = /^[a-z][a-z0-9_-]{0,31}$/;
+// The id becomes the plugin's own hostname label, so no underscore and no edge hyphen.
+const ID_RE = /^[a-z](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const CAPABILITIES = new Set(['send', 'publish', 'state.read', 'state.write', 'audio.volume']);
 const LAYOUTS = new Set(['overlay', 'immersive']);

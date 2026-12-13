@@ -64,12 +64,19 @@ natural referee for anything with rules.
 
 ```json
 { "id": "…", "displayName": "…", "role": "speaker", "spotIndex": 2,
-  "state": "connected", "avatar": { "seed": "…", "recipe": { } }, "speaking": false }
+  "state": "connected", "avatar": { "seed": "…", "recipe": { } }, "speaking": false,
+  "voiceScope": "global" }
 ```
 
-`id` is an opaque room participant id — the same value appears as `envelope.from` and in
-`to`. `displayName` is the stage name the person chose for live rooms. Read
+`id` is an **opaque participant id**: the same value appears as `envelope.from` and in
+`to`. For community plugins it is scoped to this room and this activation. Every client
+in the room sees the same id for a person, but it is different in another room or the
+next time the plugin is started, so it can't identify anyone outside the session.
+`displayName` is the stage name the person chose for live rooms. Read
 [privacy.md](privacy.md) before you use either.
+
+`voiceScope: "global"` appears only while that person is speaking on the room-wide mic.
+Treat any field you don't recognise as optional.
 
 A room with a very large audience may send only the first part of the roster
 (`participantsTruncated: true`, `participantCount` = the real size).

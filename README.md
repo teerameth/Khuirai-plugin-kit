@@ -88,7 +88,8 @@ asking who someone is. Read [docs/privacy.md](docs/privacy.md) before you design
 
 ## Publishing
 
-Rooms load plugins only from KhuiRai's own plugin host, after review. Build, run
+Rooms load plugins only from KhuiRai's own plugin hosting, after review. Each
+community plugin runs on its own origin with opaque, per-session participant ids. Build, run
 `tools/check.mjs`, go through the checklist, then open a **Plugin submission** issue here.
 See [docs/submitting.md](docs/submitting.md).
 

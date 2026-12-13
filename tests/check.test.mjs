@@ -90,3 +90,12 @@ test('manifest must list web among platforms', () => {
   writeFileSync(join(dir, 'khuirai-plugin.json'), JSON.stringify({ ...manifest, platforms: ['android'] }));
   assert.ok(check(dir).errors.some(e => e.startsWith('manifest platforms')));
 });
+
+test('plugin ids must be hostname labels', () => {
+  const dir = copyStarter();
+  const manifest = JSON.parse(readFileSync(join(dir, 'khuirai-plugin.json'), 'utf8'));
+  for (const id of ['dice_v2', 'dice-', 'Dice']) {
+    writeFileSync(join(dir, 'khuirai-plugin.json'), JSON.stringify({ ...manifest, id }));
+    assert.ok(check(dir).errors.some(e => e.startsWith('manifest id')), id);
+  }
+});

@@ -1,7 +1,9 @@
 # Getting your plugin into KhuiRai rooms
 
-Rooms only load plugins from KhuiRai's own plugin host, at a versioned path:
-`https://plugins.khuirai.com/static/plugins/<id>/<version>/index.html`. A plugin hosted
+Rooms only load plugins from KhuiRai's own plugin hosting, at a versioned path on the
+plugin's **own origin**: `https://<id>.<KhuiRai's plugin content domain>/static/plugins/<id>/<version>/index.html`.
+Each community plugin gets its own origin, so no plugin can see another's data. Its
+storage is wiped on every load. A plugin hosted
 anywhere else, such as GitHub Pages or your own server, can't be opened in a room. This is
 deliberate. Every version a room runs has been reviewed, is immutable, and is served under
 a strict security policy.
@@ -22,8 +24,9 @@ So the path is: **build here → check → submit → review → the KhuiRai tea
 }
 ```
 
-- `id`: lowercase, starts with a letter, up to 32 characters of `a-z 0-9 _ -`. It is
-  permanent, so pick it once.
+- `id`: lowercase, starts with a letter, up to 32 characters of `a-z 0-9 -`, and
+  doesn't end with `-`. It becomes your plugin's own hostname, so `_` isn't allowed. It
+  is permanent, so pick it once.
 - `version`: `major.minor.patch`. Every change is a new version, because a published
   version is never overwritten.
 - `capabilities`: ask only for what you use. Each one is reviewed.
@@ -60,6 +63,9 @@ The path in `PLUGIN_DIRS` is relative to this repository's root. Open three or m
 and go through [review-checklist.md](review-checklist.md) yourself first.
 
 ## 4. Submit
+
+> **Status:** the per-plugin hosting described above is being set up. Submissions
+> will be reviewed once it is live; until then you can build and test everything here.
 
 Open a **Plugin submission** issue in this repository. It asks for:
 

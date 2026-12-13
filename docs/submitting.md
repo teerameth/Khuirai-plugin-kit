@@ -82,7 +82,7 @@ Upload a **zip of the built bundle**:
 - at most 20 MiB zipped, 500 files and 50 MiB unpacked (the checker's own limit on the folder is a stricter 20 MB);
 - `index.html` and `khuirai-plugin.json` at the zip root (not inside a folder);
 - no `__MACOSX/` folder or `.DS_Store` files. Zip from the command line or use
-  `zip -r -X bundle.zip . -x '*.DS_Store' -x '__MACOSX/*'` inside the folder.
+  `zip -r -X -D bundle.zip . -x '*.DS_Store' -x '__MACOSX/*'` inside the folder.
 
 Limits per developer: 5 plugins, 20 versions per plugin, 200 MiB in total and 10 uploads per
 hour. If the check fails, the portal lists each problem; fix it and upload again as a new

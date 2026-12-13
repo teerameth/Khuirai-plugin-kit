@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, cpSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, cpSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check } from '../tools/check.mjs';
@@ -98,4 +98,17 @@ test('plugin ids must be hostname labels', () => {
     writeFileSync(join(dir, 'khuirai-plugin.json'), JSON.stringify({ ...manifest, id }));
     assert.ok(check(dir).errors.some(e => e.startsWith('manifest id')), id);
   }
+});
+
+test('reserved ids, try- prefix and macOS metadata are refused', () => {
+  for (const id of ['try-dice', 'admin']) {
+    const dir = copyStarter();
+    const m = JSON.parse(readFileSync(join(dir, 'khuirai-plugin.json'), 'utf8'));
+    writeFileSync(join(dir, 'khuirai-plugin.json'), JSON.stringify({ ...m, id }));
+    assert.ok(check(dir).errors.some(e => e.includes('id')), id);
+  }
+  const dir = copyStarter();
+  mkdirSync(join(dir, '__MACOSX'));
+  writeFileSync(join(dir, '__MACOSX', 'x.txt'), 'x');
+  assert.ok(check(dir).errors.some(e => e.includes('__MACOSX')));
 });

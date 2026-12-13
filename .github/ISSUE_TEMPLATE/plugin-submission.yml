@@ -1,55 +1,19 @@
-name: Plugin submission
-description: Submit a plugin (or a new version) for review and publication in KhuiRai rooms.
-title: "[Submission] <plugin id> <version>"
-labels: ["submission"]
+name: Need help with a submission?
+description: Ask a question about building, checking or uploading a plugin. Uploads themselves happen on plugin.khuirai.com.
+title: "[Question] <short summary>"
+labels: ["question"]
 body:
   - type: markdown
     attributes:
       value: |
-        Read docs/submitting.md and docs/privacy.md first. Do not post personal contact details here — we reply in this issue.
+        Plugins are uploaded and submitted on plugin.khuirai.com, not here. Read docs/submitting.md and docs/privacy.md first. Do not post personal contact details or private links in this public issue.
   - type: input
     id: plugin-id
-    attributes: { label: Plugin id, description: "From khuirai-plugin.json, e.g. shared-dice" }
-    validations: { required: true }
-  - type: input
-    id: version
-    attributes: { label: Version, description: "x.y.z — a new number for every change" }
-    validations: { required: true }
-  - type: input
-    id: source
-    attributes: { label: Public source repository and tag or commit, description: "e.g. https://github.com/you/my-plugin @ v0.1.0" }
-    validations: { required: true }
-  - type: input
-    id: bundle
-    attributes: { label: Built bundle location, description: "Folder in that repository at that tag, or the release asset" }
-    validations: { required: true }
-  - type: checkboxes
-    id: capabilities
-    attributes:
-      label: Capabilities requested
-      options:
-        - label: send
-        - label: publish
-        - label: state.read
-        - label: state.write
-        - label: audio.volume
+    attributes: { label: Plugin id (optional), description: "From khuirai-plugin.json, e.g. shared-dice" }
   - type: textarea
-    id: how-to-play
-    attributes: { label: What it is and how to play, description: "What the room owner and players see, and how many players it suits." }
+    id: question
+    attributes: { label: What are you trying to do, and what happened?, description: "Include the exact output of node tools/check.mjs if it is a check error." }
     validations: { required: true }
   - type: textarea
-    id: third-party
-    attributes: { label: Third-party code and assets, description: "Libraries, fonts, images, sounds — with their licences." }
-  - type: checkboxes
-    id: confirm
-    attributes:
-      label: Confirmation
-      options:
-        - label: "`node tools/check.mjs` passes on the bundle"
-          required: true
-        - label: I tested it in the simulator with at least three players, including a frame reload and a voice disconnect
-          required: true
-        - label: I went through docs/review-checklist.md, including every privacy item
-          required: true
-        - label: The source is under an open licence that lets KhuiRai host and serve it
-          required: true
+    id: tried
+    attributes: { label: What you already tried }

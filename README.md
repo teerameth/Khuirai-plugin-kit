@@ -88,10 +88,12 @@ asking who someone is. Read [docs/privacy.md](docs/privacy.md) before you design
 
 ## Publishing
 
-Rooms load plugins only from KhuiRai's own plugin hosting, after review. Each
-community plugin runs on its own origin with opaque, per-session participant ids. Build, run
-`tools/check.mjs`, go through the checklist, then open a **Plugin submission** issue here.
-See [docs/submitting.md](docs/submitting.md).
+Rooms load plugins only from KhuiRai's own plugin hosting, after review. Each community
+plugin runs on its own origin (`https://<id>.plugin.khuirai.com`) with opaque, per-session
+participant ids. Build, run `tools/check.mjs`, go through the checklist, then upload a zip of
+the built bundle at <https://plugin.khuirai.com> (sign in with a linked KhuiRai account),
+try it in a room with friends and press **Submit for review**. The portal opens when KhuiRai
+announces it. See [docs/submitting.md](docs/submitting.md).
 
 ## Building with Unity instead?
 
@@ -119,8 +121,9 @@ everything in `docs/protocol.md` applies to it too. Ask in an issue if you want 
 ห้ามใช้ `localStorage`/คุกกี้ ห้ามถามชื่อจริงหรือช่องทางติดต่อ อ่านรายละเอียดที่ [docs/privacy.md](docs/privacy.md)
 
 **การเผยแพร่** — ห้องจะโหลดปลั๊กอินจากเซิร์ฟเวอร์ปลั๊กอินของ KhuiRai เท่านั้น (ใช้ GitHub Pages หรือเว็บของตัวเองไม่ได้)
-ให้รัน `node tools/check.mjs` ทดสอบตาม [รายการตรวจ](docs/review-checklist.md) แล้วเปิด issue แบบ *Plugin submission* ในรีโปนี้
-ทีม KhuiRai จะตรวจซอร์สโค้ดและนำขึ้นระบบให้ ดูขั้นตอนที่ [docs/submitting.md](docs/submitting.md)
+ให้รัน `node tools/check.mjs` ทดสอบตาม [รายการตรวจ](docs/review-checklist.md) แล้วอัปโหลดไฟล์ zip ของบันเดิลที่บิลด์แล้วที่
+<https://plugin.khuirai.com> (ล็อกอินด้วยบัญชี KhuiRai ที่ผูกไว้) ลองเล่นในห้องทดลองกับเพื่อน แล้วกด **Submit for review**
+ปลั๊กอินที่ผ่านการตรวจจะรันที่ `https://<id>.plugin.khuirai.com` พอร์ทัลจะเปิดเมื่อ KhuiRai ประกาศ ดูขั้นตอนที่ [docs/submitting.md](docs/submitting.md)
 
 ## License
 

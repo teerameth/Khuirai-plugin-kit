@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 // The id becomes the plugin's own hostname label, so no underscore and no edge hyphen.
 const ID_RE = /^[a-z](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
+const RESERVED_IDS = new Set(['www', 'api', 'admin', 'app', 'assets', 'cdn', 'mail', 'plugins', 'static']);
+const MAX_FILES = 500;
+const MAX_UNPACKED_BYTES = 50 * 1024 * 1024;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const CAPABILITIES = new Set(['send', 'publish', 'state.read', 'state.write', 'audio.volume']);
 const LAYOUTS = new Set(['overlay', 'immersive']);
@@ -88,6 +91,9 @@ export function check(dir) {
   if (!names.includes('index.html')) errors.push('index.html is missing at the bundle root');
   if (!names.includes('khuirai-plugin.json')) errors.push('khuirai-plugin.json is missing (see docs/submitting.md)');
 
+  if (files.length > MAX_FILES) errors.push(`${files.length} files; the limit is ${MAX_FILES}`);
+  if (names.some(n => n.split('/').includes('__MACOSX'))) errors.push('__MACOSX/ metadata folder — remove it before zipping');
+  if (names.some(n => n.split('/').pop() === '.DS_Store')) errors.push('.DS_Store — remove it before zipping');
   let total = 0;
   for (const f of files) {
     if (f.symlink) { errors.push(`${f.rel}: symbolic links are not allowed`); continue; }
@@ -115,6 +121,7 @@ export function check(dir) {
     }
     if (ext === '.html' && /<style\b/i.test(subject)) warnings.push(`${f.rel}: inline <style> is allowed, a .css file is easier to review`);
   }
+  if (total > MAX_UNPACKED_BYTES) errors.push(`unpacked size is ${(total / 1048576).toFixed(1)} MB; the limit is 50 MB`);
   if (total > HARD_BYTES) errors.push(`bundle is ${(total / 1048576).toFixed(1)} MB; the limit is 20 MB`);
   else if (total > SOFT_BYTES) warnings.push(`bundle is ${(total / 1048576).toFixed(1)} MB; phones load it over mobile data — aim for under 5 MB`);
 
@@ -124,6 +131,8 @@ export function check(dir) {
     catch { errors.push('khuirai-plugin.json is not valid JSON'); }
     if (manifest) {
       if (!ID_RE.test(manifest.id ?? '')) errors.push('manifest id must match ' + ID_RE);
+      else if (manifest.id.startsWith('try-')) errors.push('manifest id must not start with "try-" (reserved for try-out rooms)');
+      else if (RESERVED_IDS.has(manifest.id)) errors.push(`manifest id "${manifest.id}" is reserved`);
       if (typeof manifest.name !== 'string' || !manifest.name || manifest.name.length > 120) errors.push('manifest name: 1–120 characters');
       if (!VERSION_RE.test(manifest.version ?? '')) errors.push('manifest version must be x.y.z');
       if (!Array.isArray(manifest.capabilities) || manifest.capabilities.some(c => !CAPABILITIES.has(c))) {
@@ -134,7 +143,7 @@ export function check(dir) {
         errors.push('manifest platforms: must include "web"; allowed web, android, ios');
       }
       if (manifest.layout !== undefined && !LAYOUTS.has(manifest.layout)) errors.push('manifest layout: overlay or immersive');
-      if (manifest.contact !== undefined) errors.push('manifest must not carry contact details; use your GitHub submission issue instead');
+      if (manifest.contact !== undefined) errors.push('manifest must not carry contact details; the portal shows the developer name you type at upload');
     }
   }
 

@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 const ID_RE = /^[a-z](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 const RESERVED_IDS = new Set(['www', 'api', 'admin', 'app', 'assets', 'cdn', 'mail', 'plugins', 'static']);
 const MAX_FILES = 500;
-const MAX_UNPACKED_BYTES = 50 * 1024 * 1024;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const CAPABILITIES = new Set(['send', 'publish', 'state.read', 'state.write', 'audio.volume']);
 const LAYOUTS = new Set(['overlay', 'immersive']);
@@ -93,12 +92,11 @@ export function check(dir) {
 
   if (files.length > MAX_FILES) errors.push(`${files.length} files; the limit is ${MAX_FILES}`);
   if (names.some(n => n.split('/').includes('__MACOSX'))) errors.push('__MACOSX/ metadata folder — remove it before zipping');
-  if (names.some(n => n.split('/').pop() === '.DS_Store')) errors.push('.DS_Store — remove it before zipping');
   let total = 0;
   for (const f of files) {
     if (f.symlink) { errors.push(`${f.rel}: symbolic links are not allowed`); continue; }
     total += f.size;
-    if (f.rel.split('/').some(part => part.startsWith('.'))) errors.push(`${f.rel}: hidden files are not allowed in a bundle`);
+    if (f.rel.split('/').some(part => part.startsWith('.'))) errors.push(f.rel.split('/').pop() === '.DS_Store' ? `${f.rel}: macOS metadata — remove it before zipping` : `${f.rel}: hidden files are not allowed in a bundle`);
     if (!ALLOWED_EXT.has(extname(f.rel).toLowerCase())) errors.push(`${f.rel}: file type not allowed`);
     if (/\.map$/.test(f.rel)) warnings.push(`${f.rel}: source maps ship your source; fine, but intentional?`);
 
@@ -121,7 +119,6 @@ export function check(dir) {
     }
     if (ext === '.html' && /<style\b/i.test(subject)) warnings.push(`${f.rel}: inline <style> is allowed, a .css file is easier to review`);
   }
-  if (total > MAX_UNPACKED_BYTES) errors.push(`unpacked size is ${(total / 1048576).toFixed(1)} MB; the limit is 50 MB`);
   if (total > HARD_BYTES) errors.push(`bundle is ${(total / 1048576).toFixed(1)} MB; the limit is 20 MB`);
   else if (total > SOFT_BYTES) warnings.push(`bundle is ${(total / 1048576).toFixed(1)} MB; phones load it over mobile data — aim for under 5 MB`);
 

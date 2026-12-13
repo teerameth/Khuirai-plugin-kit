@@ -79,10 +79,10 @@ responsible for their content, and your plugin must not collect personal data.
 
 Upload a **zip of the built bundle**:
 
-- at most 20 MiB zipped, 500 files and 50 MiB unpacked;
+- at most 20 MiB zipped, 500 files and 50 MiB unpacked (the checker's own limit on the folder is a stricter 20 MB);
 - `index.html` and `khuirai-plugin.json` at the zip root (not inside a folder);
 - no `__MACOSX/` folder or `.DS_Store` files. Zip from the command line or use
-  `zip -r bundle.zip . -x '.*' -x '__MACOSX/*'` inside the folder.
+  `zip -r -X bundle.zip . -x '*.DS_Store' -x '__MACOSX/*'` inside the folder.
 
 Limits per developer: 5 plugins, 20 versions per plugin, 200 MiB in total and 10 uploads per
 hour. If the check fails, the portal lists each problem; fix it and upload again as a new
@@ -112,7 +112,7 @@ When you're happy, press **Submit for review** on a version. A submission moves 
 | Live | Offered in room plugin pickers, with "by <developer name>". Web first; mobile apps as they update. |
 | Rejected | Not accepted; a reason is shown. |
 | Withdrawn | You took it back. |
-| Removed | Taken down after it went live. |
+| Removed | Taken down by KhuiRai. |
 
 - Updates are new versions, uploaded and submitted the same way.
 - KhuiRai can switch off any plugin or version at any time, for example after abuse reports,

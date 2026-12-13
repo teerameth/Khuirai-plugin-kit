@@ -14,8 +14,12 @@ const MAX_FILES = 500;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const CAPABILITIES = new Set(['send', 'publish', 'state.read', 'state.write', 'audio.volume']);
 const LAYOUTS = new Set(['overlay', 'immersive']);
+// No .md: the plugin host never serves it. Only the root index.html may be HTML (checked below).
 const ALLOWED_EXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg',
-  '.woff', '.woff2', '.ttf', '.otf', '.mp3', '.ogg', '.wav', '.m4a', '.webm', '.mp4', '.wasm', '.txt', '.md']);
+  '.woff', '.woff2', '.ttf', '.otf', '.mp3', '.ogg', '.wav', '.m4a', '.webm', '.mp4', '.wasm', '.txt']);
+// What the plugin host accepts for every folder and file name, and for the whole path.
+export const SEGMENT_RE = /^[A-Za-z0-9][A-Za-z0-9._@-]*$/;
+export const MAX_PATH_BYTES = 512;
 const SOFT_BYTES = 5 * 1024 * 1024;
 const HARD_BYTES = 20 * 1024 * 1024;
 
@@ -59,6 +63,34 @@ function walk(dir, root = dir, out = []) {
   return out;
 }
 
+/** Why the plugin host would refuse `rel` as a file path, or null. */
+export function nameProblem(rel) {
+  if (Buffer.byteLength(rel, 'utf8') > MAX_PATH_BYTES) return `path longer than ${MAX_PATH_BYTES} bytes`;
+  for (const segment of rel.split('/')) {
+    if (!SEGMENT_RE.test(segment)) {
+      return `the name ${JSON.stringify(segment)} may use only letters A-Z, digits and . _ @ - ` +
+        '(starting with a letter or digit); the plugin host refuses anything else';
+    }
+  }
+  return null;
+}
+
+/** The first two paths (files or the folders they imply) that differ only in letter case, or null. */
+export function caseClash(paths) {
+  const seen = new Map();
+  for (const path of paths) {
+    const parts = path.split('/');
+    for (let i = 1; i <= parts.length; i++) {
+      const name = parts.slice(0, i).join('/');
+      const key = name.toLowerCase();
+      const other = seen.get(key);
+      if (other === undefined) seen.set(key, name);
+      else if (other !== name) return [other, name];
+    }
+  }
+  return null;
+}
+
 /** Removes comments but keeps strings, so a '//' inside a string cannot hide the code after it. */
 function stripComments(js) {
   let out = '';
@@ -96,8 +128,18 @@ export function check(dir) {
   for (const f of files) {
     if (f.symlink) { errors.push(`${f.rel}: symbolic links are not allowed`); continue; }
     total += f.size;
-    if (f.rel.split('/').some(part => part.startsWith('.'))) errors.push(f.rel.split('/').pop() === '.DS_Store' ? `${f.rel}: macOS metadata — remove it before zipping` : `${f.rel}: hidden files are not allowed in a bundle`);
+    if (f.rel.split('/').some(part => part.startsWith('.'))) {
+      // One error per hidden file: it is never served, so its type and name do not matter.
+      errors.push(f.rel.split('/').pop() === '.DS_Store' ? `${f.rel}: macOS metadata — remove it before zipping` : `${f.rel}: hidden files are not allowed in a bundle`);
+      continue;
+    }
+    if (f.rel.split('/').includes('__MACOSX')) continue;
+    const badName = nameProblem(f.rel);
+    if (badName) errors.push(`${f.rel}: ${badName}`);
     if (!ALLOWED_EXT.has(extname(f.rel).toLowerCase())) errors.push(`${f.rel}: file type not allowed`);
+    else if (extname(f.rel).toLowerCase() === '.html' && f.rel !== 'index.html') {
+      errors.push(`${f.rel}: only the root index.html may be an HTML page; the plugin host never serves other .html files`);
+    }
     if (/\.map$/.test(f.rel)) warnings.push(`${f.rel}: source maps ship your source; fine, but intentional?`);
 
     const ext = extname(f.rel).toLowerCase();
@@ -119,6 +161,8 @@ export function check(dir) {
     }
     if (ext === '.html' && /<style\b/i.test(subject)) warnings.push(`${f.rel}: inline <style> is allowed, a .css file is easier to review`);
   }
+  const clash = caseClash(names);
+  if (clash) errors.push(`${clash[1]}: differs only in letter case from ${clash[0]}; rename one`);
   if (total > HARD_BYTES) errors.push(`bundle is ${(total / 1048576).toFixed(1)} MB; the limit is 20 MB`);
   else if (total > SOFT_BYTES) warnings.push(`bundle is ${(total / 1048576).toFixed(1)} MB; phones load it over mobile data — aim for under 5 MB`);
 

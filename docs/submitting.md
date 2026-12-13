@@ -44,6 +44,11 @@ The bundle is a folder with `index.html` and `khuirai-plugin.json` at its root p
 files: `.js`, `.css`, images, fonts, audio, `.wasm`. If you use a bundler (Vite, esbuild,
 Parcel…), upload its **output** folder, and set relative asset paths (Vite: `base: './'`).
 
+- File and folder names use only letters `A-Z a-z`, digits and `. _ @ -`, start with a letter
+  or digit, and no two may differ only in letter case (`Logo.png` next to `logo.png`). The
+  hosting refuses anything else, and the checker tells you which name.
+- `index.html` at the root is the only HTML page; other `.html` files and `.md` files are
+  never served, so leave them out.
 - No inline `<script>` blocks or `onclick=` attributes. Put all code in `.js` files.
 - No CDN links. Copy libraries into the bundle, and check their licences allow it.
 - Keep it small. People open it over mobile data in the middle of a voice call. Aim for

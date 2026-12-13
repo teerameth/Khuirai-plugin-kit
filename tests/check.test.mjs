@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, cpSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { check } from '../tools/check.mjs';
+import { check, caseClash } from '../tools/check.mjs';
 
 const STARTER = new URL('../plugin/', import.meta.url).pathname;
 function copyStarter() {
@@ -111,4 +111,44 @@ test('reserved ids, try- prefix and macOS metadata are refused', () => {
   mkdirSync(join(dir, '__MACOSX'));
   writeFileSync(join(dir, '__MACOSX', 'x.txt'), 'x');
   assert.ok(check(dir).errors.some(e => e.includes('__MACOSX')));
+});
+
+test('a bare .DS_Store gives exactly one error', () => {
+  const dir = copyStarter();
+  writeFileSync(join(dir, '.DS_Store'), 'x');
+  const { errors } = check(dir);
+  assert.deepEqual(errors.filter(e => e.startsWith('.DS_Store')), ['.DS_Store: macOS metadata — remove it before zipping']);
+  assert.equal(errors.length, 1, errors.join('\n'));
+});
+
+test('only the root index.html may be HTML, and .md is not a bundle file', () => {
+  // The plugin host serves neither; refuse them so nothing changes between try-out and approval.
+  for (const name of ['about.html', 'sub/index.html', 'README.md', 'docs/notes.md']) {
+    const dir = copyStarter();
+    mkdirSync(join(dir, name, '..'), { recursive: true });
+    writeFileSync(join(dir, name), '<p>x</p>');
+    const { errors } = check(dir);
+    assert.ok(errors.some(e => e.startsWith(name)), `${name}: ${errors.join('\n')}`);
+  }
+});
+
+test('file names follow the hosting rule (letters, digits, . _ @ -)', () => {
+  for (const name of ['my file.png', 'a+b.js', 'ไทย.png', '_x.js', 'img/a b/c.png']) {
+    const dir = copyStarter();
+    mkdirSync(join(dir, name, '..'), { recursive: true });
+    writeFileSync(join(dir, name), 'x');
+    const { errors } = check(dir);
+    assert.ok(errors.some(e => e.startsWith(name) && e.includes('letters A-Z, digits')), `${name}: ${errors.join('\n')}`);
+  }
+  const dir = copyStarter();
+  mkdirSync(join(dir, 'img'));
+  writeFileSync(join(dir, 'img', 'a-b_c.d@2x.png'), 'x');
+  assert.deepEqual(check(dir).errors, []);
+});
+
+test('names that differ only in letter case are refused', () => {
+  // A case-insensitive disk cannot hold both, so the rule is tested on paths directly.
+  assert.deepEqual(caseClash(['app.js', 'img/a.png', 'App.js']), ['app.js', 'App.js']);
+  assert.deepEqual(caseClash(['img/a.png', 'IMG/b.png']), ['img', 'IMG']);
+  assert.equal(caseClash(['img/a.png', 'img/b.png', 'index.html']), null);
 });

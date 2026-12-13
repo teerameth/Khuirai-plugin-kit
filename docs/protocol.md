@@ -36,10 +36,12 @@ value. Never post with `"*"` and never accept messages without both checks.
 | `log` | `text` | — | Debug line. Current room hosts ignore it; the simulator shows it. Never log participant data. |
 
 `id` is a string of at most **64** characters, and it comes back on the matching `reply`.
-The `id` of a `send` becomes the public `envelope.id`, and every client drops envelopes
-whose id it has already seen. So ids must be **unique across the whole room**, not just
-within your page. The SDK generates random ids for you. Never use a counter that restarts
-at 1.
+It is *not* the envelope id other players see. The server adds a per-sender suffix, and
+for community plugins the host replaces every envelope id with an opaque per-session
+token. To recognise your own message when it comes back, compare against the envelope
+in the `send` reply (`await kr.send(...)` resolves with it), never against your request
+id. Every client drops envelopes whose id it has already seen. The SDK generates random
+request ids, which keeps retries safe.
 `type` must match `^[a-zA-Z][a-zA-Z0-9_.:-]{0,63}$`. `to` holds at most 64 ids, all of them
 in the current roster, or the host drops the message.
 

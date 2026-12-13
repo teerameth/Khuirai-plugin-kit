@@ -123,8 +123,10 @@
     }
 
     if (m.kind === 'send' || m.kind === 'publish') {
-      // The server keeps the request id as the envelope id; publish without an id gets one.
-      var envelope = { id: m.kind === 'send' ? m.id : (m.id || 'pub-' + (++envSeq)), plugin_id: PLUGIN_ID, room_id: ROOM_ID, type: m.type, payload: m.payload,
+      // Like production: the server suffixes a per-sender tag to a client id, and the host
+      // gives community plugins an opaque token instead. A plugin must use the reply's
+      // envelope, never its own request id, to recognise its message.
+      var envelope = { id: (m.kind === 'send' ? m.id : (m.id || 'pub-' + (++envSeq))) + '.' + p.tag, plugin_id: PLUGIN_ID, room_id: ROOM_ID, type: m.type, payload: m.payload,
         from: p.id, to: m.to || null, ts: Date.now() };
       if (m.kind === 'send') {
         reply(p, m.id, true, { envelope: envelope });
@@ -192,7 +194,8 @@
       frame.referrerPolicy = 'no-referrer';
       frame.src = url.href;
       players.push({ id: randomId('sim-'), name: 'Player ' + (i + 1), role: i === 0 ? 'owner' : (i < 3 ? 'speaker' : 'listener'),
-        index: i, frame: frame, ready: false, queue: [], connected: true, hidden: false, gates: {}, seen: {} });
+        index: i, frame: frame, ready: false, queue: [], connected: true, hidden: false, gates: {}, seen: {},
+        tag: randomId('').slice(0, 8) });
     }
     players.forEach(function (p) { $('players').appendChild(playerCard(p)); });
     $('chatFrom').innerHTML = players.map(function (p, i) { return '<option value="' + i + '">' + p.name + '</option>'; }).join('');

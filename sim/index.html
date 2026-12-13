@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KhuiRai plugin simulator</title>
+    <link rel="stylesheet" href="sim.css">
+  </head>
+  <body>
+    <header class="bar">
+      <strong>KhuiRai plugin simulator</strong>
+      <label>Plugin path <input id="path" value="../plugin/index.html" size="26"></label>
+      <label>Players <input id="count" type="number" min="1" max="8" value="3"></label>
+      <label>Frame <select id="size"><option value="phone">Phone 390×700</option><option value="tablet">Tablet 768×600</option><option value="wide">Desktop 960×560</option></select></label>
+      <label title="Capabilities granted to the plugin">Capabilities
+        <span id="caps"></span></label>
+      <button id="start" type="button">Start room</button>
+    </header>
+    <section class="bar small">
+      <label>Chat as <select id="chatFrom"></select></label>
+      <input id="chatText" placeholder="Room chat message (ticker)" maxlength="240">
+      <button id="chatSend" type="button">Send chat</button>
+      <button id="resetState" type="button">Clear shared state</button>
+      <span class="hint">Latency 40–150 ms per message. State expires 24 h in production — not here.</span>
+    </section>
+    <main id="players" class="players"></main>
+    <details open class="log"><summary>Bridge log</summary><ol id="log"></ol></details>
+    <script src="sim.js"></script>
+  </body>
+</html>

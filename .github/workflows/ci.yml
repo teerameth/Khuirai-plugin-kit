@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/
+      - run: node --test tests/*.test.mjs
       - run: node tools/check.mjs plugin
       - name: SDK copy in plugin/ matches sdk/
         run: cmp sdk/khuirai-sdk.js plugin/khuirai-sdk.js

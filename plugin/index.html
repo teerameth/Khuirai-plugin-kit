@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Shared Dice</title>
+    <!-- Everything is loaded from this folder: the packed bundle allows no inline script, CDN, or outside font. -->
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main id="app" aria-live="polite">
+      <header>
+        <h1 data-i18n="title"></h1>
+        <p id="status" class="muted" data-i18n="connecting"></p>
+      </header>
+      <section id="dice" class="dice" aria-label="dice"></section>
+      <p id="last" class="last"></p>
+      <div class="actions">
+        <button id="roll" type="button" disabled data-i18n="roll"></button>
+        <button id="clear" type="button" class="ghost" hidden data-i18n="clear"></button>
+      </div>
+      <h2 data-i18n="history"></h2>
+      <ol id="history" class="history"></ol>
+    </main>
+    <script src="khuirai-sdk.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "id": "shared-dice",
+  "name": "ลูกเต๋ากลางวง · Shared Dice",
+  "version": "0.1.0",
+  "description": "Everyone in the room rolls two dice; the last 20 rolls are shared.",
+  "capabilities": ["send", "state.read", "state.write"],
+  "layout": "overlay",
+  "platforms": ["web", "android", "ios"]
+}

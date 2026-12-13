@@ -1,0 +1,21 @@
+:root { color-scheme: dark; --bg: #14121a; --card: #221f2b; --text: #f3f0fa; --muted: #a59fb5; --accent: #ff7a59; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: .95rem; color: var(--muted); margin: 20px 0 8px; font-weight: 600; }
+.muted { color: var(--muted); margin: 2px 0 0; font-size: .875rem; }
+.dice { display: flex; gap: 12px; justify-content: center; margin: 24px 0 8px; }
+.die { width: 72px; height: 72px; border-radius: 16px; background: var(--card); display: grid; place-items: center;
+  font-size: 2.25rem; font-weight: 700; box-shadow: inset 0 -4px 0 rgb(0 0 0 / .35); }
+.die.spin { animation: spin .5s ease-out; }
+@keyframes spin { from { transform: rotate(-200deg) scale(.6); opacity: .4; } to { transform: none; opacity: 1; } }
+.last { text-align: center; min-height: 1.5em; color: var(--muted); }
+.actions { display: flex; gap: 8px; justify-content: center; }
+button { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; font: inherit; font-weight: 700;
+  background: var(--accent); color: #1a0f0b; cursor: pointer; }
+button.ghost { background: transparent; color: var(--text); outline: 1px solid var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+.history { margin: 0; padding-left: 1.25rem; color: var(--muted); font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .die.spin { animation: none; } }

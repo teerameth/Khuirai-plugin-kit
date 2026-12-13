@@ -1,0 +1,18 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/
+      - run: node tools/check.mjs plugin
+      - name: SDK copy in plugin/ matches sdk/
+        run: cmp sdk/khuirai-sdk.js plugin/khuirai-sdk.js
